@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Вика 360 — мини-приложение</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --bg:#26232a;--side:#1d1b21;--paper:#2e2a33;--wash:#332f3a;
+  --line:#3c3744;--text:#efeaf1;--muted:#a9a0af;--muted2:#878092;
+  --accent:#b0a4b8;--accent-ink:#1d1b21;--ok:#6f9c8f;--danger:#c47b7b;
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+  font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;
+  -webkit-font-smoothing:antialiased}
+body{padding:0 0 calc(28px + env(safe-area-inset-bottom))}
+.wrap{max-width:520px;margin:0 auto;padding:18px 16px 0}
+.head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.logo{width:40px;height:40px;border-radius:11px;background:var(--accent);color:var(--accent-ink);
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:21px;flex:none}
+.head h1{margin:0;font-size:19px;letter-spacing:-.01em}
+.head p{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
+.card{background:var(--side);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px;margin-bottom:14px}
+.card h2{margin:0 0 10px;font-size:15px;letter-spacing:-.01em}
+.sub{margin:0 0 14px;font-size:12.5px;color:var(--muted)}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.cal-title{font-weight:700;font-size:14px}
+.cal-nav{display:flex;gap:6px}
+.cal-btn{width:30px;height:30px;border:1px solid var(--line);background:var(--paper);color:var(--text);
+  border-radius:9px;font-size:16px;line-height:1;cursor:pointer}
+.cal-btn:active{border-color:var(--accent)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-dow{text-align:center;font-size:11px;color:var(--muted2);padding:2px 0 6px}
+.cal-day{position:relative;height:38px;border:1px solid transparent;background:var(--paper);
+  color:var(--text);border-radius:10px;font-size:13px;cursor:pointer;font-family:inherit}
+.cal-day.empty{background:none;cursor:default}
+.cal-day.today{border-color:var(--ok);color:var(--ok);font-weight:700}
+.cal-day.sel{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+.cal-day .dot{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);
+  width:4px;height:4px;border-radius:50%;background:var(--ok)}
+.cal-day.sel .dot{background:var(--accent-ink)}
+.cal-hint{margin:10px 0 0;font-size:11.5px;color:var(--muted2);text-align:center}
+label.field{display:block;margin-bottom:12px}
+label.field span{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+input[type=text],input[type=number]{width:100%;background:var(--paper);color:var(--text);
+  border:1px solid var(--line);border-radius:11px;padding:11px 12px;font-size:14px;outline:none}
+input:focus{border-color:var(--accent)}
+input::placeholder{color:var(--muted2)}
+.offsets{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.offsets span{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 12px}
+.chip{border:1px solid var(--line);background:var(--paper);color:var(--muted);
+  border-radius:99px;padding:5px 10px;font-size:12px;cursor:pointer}
+.chip:active,.chip:hover{border-color:var(--accent);color:var(--text)}
+.preview{font-size:12px;color:var(--accent);margin:0 0 12px;min-height:17px}
+.btn{width:100%;border:0;border-radius:12px;padding:13px 16px;font-size:14px;font-weight:700;
+  background:var(--accent);color:var(--accent-ink);cursor:pointer;font-family:inherit}
+.btn:active{opacity:.85}
+.btn:disabled{opacity:.5;cursor:default}
+.empty{color:var(--muted2);font-size:13px;text-align:center;padding:14px 0 4px}
+.item{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;
+  background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:8px}
+.item .title{font-weight:600;font-size:13.5px;word-break:break-word}
+.item .when{font-size:12px;color:var(--muted);margin-top:3px}
+.del{background:none;border:0;color:var(--danger);font-size:12px;cursor:pointer;padding:4px 2px;flex:none}
+.note{font-size:12px;color:var(--muted2);text-align:center;margin:14px 4px 0}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  background:#3c3744;color:var(--text);border:1px solid var(--line);padding:10px 16px;border-radius:12px;
+  font-size:13px;opacity:0;pointer-events:none;transition:.25s;max-width:calc(100% - 32px);text-align:center;z-index:9}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div class="logo">В</div>
+    <div>
+      <h1>Вика 360</h1>
+      <p>Напоминания от бота</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Календарь</h2>
+    <div class="cal-head">
+      <div class="cal-title" id="calTitle"></div>
+      <div class="cal-nav">
+        <button class="cal-btn" id="calPrev" type="button" aria-label="Предыдущий месяц">‹</button>
+        <button class="cal-btn" id="calToday" type="button" aria-label="Сегодня">•</button>
+        <button class="cal-btn" id="calNext" type="button" aria-label="Следующий месяц">›</button>
+      </div>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+    <p class="cal-hint">Нажмите на дату, чтобы поставить напоминание на этот день · точка — есть напоминание</p>
+  </div>
+
+  <div class="card">
+    <h2>Поставить напоминание</h2>
+    <p class="sub">Через сколько дней, часов и минут напомнить</p>
+
+    <label class="field"><span>Название</span>
+      <input id="title" type="text" maxlength="160" placeholder="Например, встреча с командой">
+    </label>
+
+    <div class="offsets">
+      <label class="field"><span>Дней</span><input id="days" type="number" min="0" max="365" value="0"></label>
+      <label class="field"><span>Часов</span><input id="hours" type="number" min="0" max="23" value="0"></label>
+      <label class="field"><span>Минут</span><input id="minutes" type="number" min="0" max="59" value="10"></label>
+    </div>
+
+    <div class="chips">
+      <button class="chip" type="button" data-set="0,0,5">+5 мин</button>
+      <button class="chip" type="button" data-set="0,0,30">+30 мин</button>
+      <button class="chip" type="button" data-set="0,1,0">+1 час</button>
+      <button class="chip" type="button" data-set="2,0,0">+2 дня</button>
+      <button class="chip" type="button" data-set="3,0,0">+3 дня</button>
+    </div>
+
+    <p class="preview" id="preview"></p>
+    <button class="btn" id="addBtn" type="button">Поставить напоминание</button>
+  </div>
+
+  <div class="card">
+    <h2>Мои напоминания</h2>
+    <p class="sub">Бот пришлёт сообщение в этот чат</p>
+    <div id="list"><div class="empty">Пока нет напоминаний</div></div>
+  </div>
+
+  <p class="note">Работает круглосуточно — компьютер не нужен</p>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var tg = window.Telegram && window.Telegram.WebApp;
+  var initData = tg ? (tg.initData || '') : '';
+  if (tg) {
+    try { tg.ready(); tg.expand(); tg.setHeaderColor('#1d1b21'); tg.setBackgroundColor('#26232a'); } catch(e){}
+  }
+  var $ = function(id){ return document.getElementById(id); };
+  var state = { reminders:[], server_time:0 };
+  var toastTimer;
+  var MONTHS = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+  var DOWS = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+  var nowDate = new Date();
+  var calYear = nowDate.getFullYear(), calMonth = nowDate.getMonth();
+  var selYear = calYear, selMonth = calMonth, selDay = nowDate.getDate();
+
+  function toast(msg){
+    var t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 3200);
+  }
+  function haptic(kind){ try{ if(tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred(kind||'light'); }catch(e){} }
+
+  function api(method, payload){
+    return fetch('/api/miniapp/' + method, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(Object.assign({initData:initData}, payload||{}))
+    }).then(function(r){ return r.json().then(function(d){ return {status:r.status, data:d}; }); });
+  }
+  function fail(d){ toast(d && d.error ? d.error : 'Не удалось выполнить запрос'); }
+  function pad(n){ return n < 10 ? '0'+n : ''+n; }
+  function fmtDate(ts){
+    var d = new Date(ts*1000);
+    return pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear()+', '+pad(d.getHours())+':'+pad(d.getMinutes());
+  }
+  function fmtLeft(sec){
+    if (sec <= 0) return 'сейчас';
+    var d = Math.floor(sec/86400), h = Math.floor((sec%86400)/3600), m = Math.floor((sec%3600)/60);
+    var out = [];
+    if (d) out.push(d+' д');
+    if (h) out.push(h+' ч');
+    if (m || !out.length) out.push(m+' мин');
+    return 'через ' + out.join(' ');
+  }
+  function offsets(){
+    return {
+      d: Math.max(0, parseInt($('days').value,10)||0),
+      h: Math.max(0, parseInt($('hours').value,10)||0),
+      m: Math.max(0, parseInt($('minutes').value,10)||0)
+    };
+  }
+  function selectDate(y,m,d, moveCalendar){
+    var now = new Date();
+    var isToday = (y===now.getFullYear() && m===now.getMonth() && d===now.getDate());
+    var target;
+    if (isToday){
+      target = new Date(now.getTime() + 10*60000);
+    } else {
+      target = new Date(y, m, d, 10, 0, 0);
+    }
+    var sec = Math.max(60, Math.floor((target.getTime() - now.getTime())/1000));
+    var dd = Math.floor(sec/86400);
+    var hh = Math.floor((sec%86400)/3600);
+    var mm = Math.floor((sec%3600)/60) || 1;
+    $('days').value = Math.min(365, dd);
+    $('hours').value = hh;
+    $('minutes').value = mm;
+    if (moveCalendar){ calYear=y; calMonth=m; }
+    preview();
+  }
+  function preview(){
+    var o = offsets(), sec = o.d*86400 + o.h*3600 + o.m*60;
+    var due = new Date(Math.floor(Date.now()/1000)*1000 + sec*1000);
+    selYear = due.getFullYear(); selMonth = due.getMonth(); selDay = due.getDate();
+    calYear = selYear; calMonth = selMonth;
+    $('preview').textContent = sec < 60
+      ? 'Укажите хотя бы 1 минуту'
+      : 'Сработает: ' + fmtDate(Math.floor(due.getTime()/1000));
+    renderCalendar();
+  }
+  function renderCalendar(){
+    $('calTitle').textContent = MONTHS[calMonth] + ' ' + calYear;
+    var grid = $('calGrid');
+    grid.innerHTML = '';
+    DOWS.forEach(function(w){
+      var el = document.createElement('div'); el.className='cal-dow'; el.textContent=w; grid.appendChild(el);
+    });
+    var marked = {};
+    (state.reminders || []).forEach(function(r){
+      var d = new Date(r.due_at*1000);
+      marked[d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()] = true;
+    });
+    var first = (new Date(calYear, calMonth, 1).getDay() + 6) % 7;
+    var total = new Date(calYear, calMonth+1, 0).getDate();
+    var t = new Date();
+    for (var i=0; i<first; i++){
+      var empty = document.createElement('div'); empty.className='cal-day empty'; grid.appendChild(empty);
+    }
+    for (var d=1; d<=total; d++){
+      var btn = document.createElement('button');
+      btn.type='button'; btn.className='cal-day';
+      btn.textContent = d;
+      if (calYear===t.getFullYear() && calMonth===t.getMonth() && d===t.getDate()) btn.classList.add('today');
+      if (calYear===selYear && calMonth===selMonth && d===selDay) btn.classList.add('sel');
+      if (marked[calYear+'-'+calMonth+'-'+d]){
+        var dot=document.createElement('span'); dot.className='dot'; btn.appendChild(dot);
+      }
+      (function(y,m,day){
+        btn.onclick = function(){ haptic('light'); selectDate(y,m,day,false); };
+      })(calYear,calMonth,d);
+      grid.appendChild(btn);
+    }
+  }
+  function render(){
+    renderCalendar();
+    var list = $('list');
+    if (!state.reminders.length){
+      list.innerHTML = '<div class="empty">Пока нет напоминаний</div>';
+      return;
+    }
+    var now = state.server_time || Math.floor(Date.now()/1000);
+    list.innerHTML = '';
+    state.reminders.forEach(function(r){
+      var el = document.createElement('div'); el.className = 'item';
+      var main = document.createElement('div');
+      var t = document.createElement('div'); t.className='title'; t.textContent = r.title;
+      var w = document.createElement('div'); w.className='when';
+      w.textContent = fmtDate(r.due_at) + ' · ' + fmtLeft(r.due_at - now);
+      main.appendChild(t); main.appendChild(w);
+      var del = document.createElement('button'); del.className='del'; del.type='button'; del.textContent='Удалить';
+      del.onclick = function(){
+        haptic('medium');
+        api('reminder/delete', {id:r.id}).then(function(res){
+          if (res.status !== 200) return fail(res.data);
+          state = res.data; render(); toast('Напоминание удалено');
+        }).catch(function(){ toast('Ошибка сети'); });
+      };
+      el.appendChild(main); el.appendChild(del); list.appendChild(el);
+    });
+  }
+
+  $('calPrev').onclick = function(){ haptic('light'); calMonth--; if(calMonth<0){calMonth=11;calYear--;} renderCalendar(); };
+  $('calNext').onclick = function(){ haptic('light'); calMonth++; if(calMonth>11){calMonth=0;calYear++;} renderCalendar(); };
+  $('calToday').onclick = function(){
+    haptic('light');
+    var t = new Date(); calYear=t.getFullYear(); calMonth=t.getMonth();
+    selectDate(t.getFullYear(),t.getMonth(),t.getDate(),false);
+  };
+
+  document.querySelectorAll('.chip').forEach(function(b){
+    b.addEventListener('click', function(){
+      var p = b.getAttribute('data-set').split(',');
+      $('days').value = p[0]; $('hours').value = p[1]; $('minutes').value = p[2];
+      preview();
+    });
+  });
+  ['days','hours','minutes'].forEach(function(id){
+    $(id).addEventListener('input', preview);
+  });
+  preview();
+
+  $('addBtn').addEventListener('click', function(){
+    var o = offsets(), title = $('title').value.trim();
+    if (!title){ toast('Введите название напоминания'); $('title').focus(); return; }
+    if (o.d*86400 + o.h*3600 + o.m*60 < 60){ toast('Укажите хотя бы 1 минуту'); return; }
+    haptic('medium');
+    var btn = $('addBtn'); btn.disabled = true;
+    api('reminder', {title:title, days:o.d, hours:o.h, minutes:o.m, notify:true})
+      .then(function(res){
+        btn.disabled = false;
+        if (res.status !== 200) return fail(res.data);
+        state = res.data; $('title').value = ''; render();
+        toast('Готово! Бот напомнит в указанное время');
+      }).catch(function(){ btn.disabled = false; toast('Ошибка сети'); });
+  });
+
+  api('state').then(function(res){
+    if (res.status !== 200){ fail(res.data); return; }
+    state = res.data; render();
+  }).catch(function(){ toast('Не удалось загрузить данные'); });
+})();
+</script>
+<!-- CONSENT_COMMON -->
+</body>
+</html>

@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Локальные данные и логи
+*.log
+.cache/
+tmp/
+*.part
+*.tmp
+
+# Вспомогательные файлы Windows
+nul
+Thumbs.db
+desktop.ini
+
+# Локальные настройки и секреты
+.env
+*.local.json
+
+# Бинарные вспомогательные exe (cloudflared, tuna) — ставятся при необходимости
+bin/

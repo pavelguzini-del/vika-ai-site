@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Cookie и настройки аналитики — Вика AI</title>
+  <style>
+    :root {
+      --bg: #070b14; --panel: rgba(255,255,255,0.04); --line: rgba(255,255,255,0.10);
+      --text: #e9eefc; --muted: #93a0ba; --accent: #7aa2ff; --max: 860px;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f6f8fc; --panel: rgba(15,23,42,0.03); --line: rgba(15,23,42,0.10);
+        --text: #182033; --muted: #5f6f89; --accent: #4f7df0;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+           background: var(--bg); color: var(--text); line-height: 1.7; -webkit-font-smoothing: antialiased; }
+    .wrap { max-width: var(--max); margin: 0 auto; padding: 32px 20px 56px; }
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 16px;
+           margin-bottom: 28px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+    .brand { color: var(--text); text-decoration: none; font-size: 18px; font-weight: 650; }
+    .brand span { color: var(--accent); }
+    .back { color: var(--muted); text-decoration: none; font-size: 14px; }
+    .back:hover { color: var(--text); }
+    h1 { margin: 0 0 8px; font-size: clamp(28px, 5vw, 40px); line-height: 1.15; }
+    .updated { margin: 0 0 28px; color: var(--muted); font-size: 14px; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 24px; }
+    h2 { margin: 28px 0 10px; font-size: 18px; line-height: 1.3; }
+    h2:first-child { margin-top: 0; }
+    p, li { color: var(--muted); font-size: 15px; }
+    p { margin: 0 0 12px; }
+    ul { margin: 0 0 12px; padding-left: 20px; }
+    li { margin: 6px 0; }
+    a { color: var(--accent); }
+    button.cta { margin: 8px 0 16px; padding: 12px 22px; border-radius: 10px; border: 0;
+                 background: var(--accent); color: #07101f; font: inherit; font-weight: 650; cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0 20px; font-size: 14px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); color: var(--muted); vertical-align: top; }
+    th { color: var(--text); font-weight: 600; }
+    code { color: var(--text); }
+    .footer { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line);
+              color: var(--muted); font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <a class="brand" href="/">Вика <span>AI</span></a>
+      <a class="back" href="/chat">Открыть чат</a>
+    </div>
+
+    <h1>Cookie и настройки аналитики</h1>
+    <p class="updated">Дополнение к <a href="/privacy">Политике конфиденциальности</a> · Дата обновления: 25.12.2026</p>
+
+    <div class="card">
+      <h2>1. Что такое cookie</h2>
+      <p>Cookie — небольшие текстовые файлы, которые сайт сохраняет в вашем браузере. Они нужны, чтобы
+         запомнить настройки интерфейса и ваш выбор в отношении аналитики. Сайт не использует cookie
+         для показа рекламы и не передаёт их зарубежным файлообменным сервисам.</p>
+
+      <h2>2. Ваш выбор</h2>
+      <p>При первом посещении в правом нижнем углу появляется всплывающее окно с кнопками «Принять», «Только необходимые» и
+         «Настройки cookie». Скрипт Яндекс.Метрики и пиксель для учёта без JavaScript не загружаются
+         до тех пор, пока вы явно не дадите согласие на аналитику. Отказ не ограничивает работу чата
+         и остальных разделов сайта.</p>
+      <button class="cta" type="button" id="open-cookie-settings">Изменить настройки cookie</button>
+
+      <h2>3. Категории cookie</h2>
+      <table>
+        <thead><tr><th>Категория</th><th>Примеры</th><th>Назначение</th><th>Согласие</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Необходимые</td>
+            <td><code>vika_cookie_consent</code>, <code>vika_theme</code>, <code>vika_pass</code></td>
+            <td>Сохраняют ваш выбор о cookie, светлую или тёмную тему и защищённый вход (HttpOnly).</td>
+            <td>Не требуют согласия</td>
+          </tr>
+          <tr>
+            <td>Аналитические (Яндекс.Метрика, счётчик 115279580)</td>
+            <td><code>_ym_uid</code>, <code>_ym_d</code>, <code>_ym_isad</code>, <code>_ym_track</code>, <code>yabs-sid</code>, <code>mc.yandex.ru/watch</code></td>
+            <td>Позволяют измерить посещаемость, источники переходов и ошибки интерфейса (Webvisor, карта кликов).</td>
+            <td>Только после нажатия «Принять» или включения опции «Аналитика»</td>
+          </tr>
+          <tr>
+            <td>Функциональные локальные данные</td>
+            <td><code>localStorage</code> браузера: черновики «Вика 360», кэш писем и задач</td>
+            <td>Хранятся только в вашем браузере и не передаются на сервер без вашего действия.</td>
+            <td>Не требуют согласия</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>4. Как отозвать согласие</h2>
+      <p>Нажмите «Изменить настройки cookie» на этой странице, снимите отметку «Аналитика (Яндекс.Метрика)»
+         и сохраните выбор, либо очистите данные сайта в настройках браузера. После отзыва скрипт счётчика
+         больше не загружается; уже собранные обезличенные статистические данные обрабатываются в соответствии
+         с <a href="/consent">Согласием на обработку персональных данных</a>.</p>
+
+      <h2>5. Оператор и контакты</h2>
+      <!-- OWNER_DETAILS -->
+      <p>По вопросам использования cookie и отзыва согласия: <a href="mailto:vikaai-ru@yandex.ru">vikaai-ru@yandex.ru</a>.</p>
+    </div>
+
+    <div class="footer">© Вика AI · <a href="/privacy">Политика конфиденциальности</a> · <a href="/consent">Согласие на обработку ПДн</a></div>
+  </div>
+<script>
+(function () {
+  var btn = document.getElementById('open-cookie-settings');
+  if (btn) btn.addEventListener('click', function () {
+    if (window.__vikaOpenCookieSettings) window.__vikaOpenCookieSettings();
+    else alert('Настройки cookie доступны во всплывающем окне при первом посещении сайта.');
+  });
+})();
+</script>
+<!-- CONSENT_COMMON -->
+</body>
+</html>
